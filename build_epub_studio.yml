@@ -1,0 +1,71 @@
+name: Build EPUB Studio (Windows & macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "04_project_url_saver/project04_epub_builder.py"
+      - "04_project_url_saver/project04_txt_to_epub.py"
+      - "04_project_url_saver/app_epub_studio.py"
+      - ".github/workflows/build_epub_studio.yml"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Verify imports
+        working-directory: 04_project_url_saver
+        run: python -c "import app_epub_studio; print('imports ok')"
+
+      - name: Build Windows .exe
+        working-directory: 04_project_url_saver
+        run: pyinstaller --windowed --onefile --paths . --name EPUB-Studio app_epub_studio.py
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: EPUB-Studio-Windows
+          path: 04_project_url_saver/dist/EPUB-Studio.exe
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Verify imports
+        working-directory: 04_project_url_saver
+        run: python -c "import app_epub_studio; print('imports ok')"
+
+      - name: Build macOS .app
+        working-directory: 04_project_url_saver
+        run: pyinstaller --windowed --paths . --name EPUB-Studio app_epub_studio.py
+
+      - name: Zip macOS .app
+        working-directory: 04_project_url_saver
+        run: ditto -c -k --sequesterRsrc --keepParent dist/EPUB-Studio.app dist/EPUB-Studio-macOS.zip
+
+      - name: Upload macOS app
+        uses: actions/upload-artifact@v4
+        with:
+          name: EPUB-Studio-macOS
+          path: 04_project_url_saver/dist/EPUB-Studio-macOS.zip
