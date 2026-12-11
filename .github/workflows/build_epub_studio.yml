@@ -1,0 +1,45 @@
+name: Build EPUB Studio (Windows & macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "project04_epub_builder.py"
+      - "project04_txt_to_epub.py"
+      - "app_epub_studio.py"
+      - ".github/workflows/build_epub_studio.yml"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+      - name: Build Windows .exe
+        run: pyinstaller --windowed --onefile --paths . --name EPUB-Studio app_epub_studio.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EPUB-Studio-Windows
+          path: dist/EPUB-Studio.exe
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+      - name: Build macOS .app
+        run: pyinstaller --windowed --paths . --name EPUB-Studio app_epub_studio.py
+      - name: Zip macOS .app
+        run: ditto -c -k --sequesterRsrc --keepParent dist/EPUB-Studio.app dist/EPUB-Studio-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EPUB-Studio-macOS
+          path: dist/EPUB-Studio-macOS.zip
